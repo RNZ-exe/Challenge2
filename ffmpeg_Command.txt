@@ -1,0 +1,8 @@
+ffmpeg -rtsp_transport tcp -i rtsp://192.168.8.185:8554/cam -c:v copy -c:a aac -f hls -hls_time 1 -hls_list_size 5 -hls_flags delete_segments+append_list C:\Users\A\Desktop\Challenge2\static\live\cam1.m3u8
+
+
+ffmpeg -i "rtsp://192.168.8.185:8554/cam" -c:v libx264 -preset veryfast -tune zerolatency -c:a aac -ar 44100 -f hls -hls_time 2 -hls_list_size 5 -hls_flags delete_segments static/live/cam1.m3u8
+
+ffmpeg -rtsp_transport tcp -i "rtsp://192.168.8.185:8554/cam" -vf scale=640:360 -r 15 -c:v libx264 -preset veryfast -tune zerolatency -c:a aac -ar 44100 -f hls -hls_time 2 -hls_list_size 5 -hls_flags delete_segments static/live/cam1.m3u8
+
+ffmpeg -rtsp_transport tcp -i "rtsp://192.168.8.185:8554/cam" -vf scale=640:360 -r 15 -c:v libx264 -preset veryfast -tune zerolatency -c:a aac -ar 44100 -f hls -hls_time 2 -hls_list_size 5 -hls_flags delete_segments "C:\Users\A\Desktop\Challenge2\static\live\cam1.m3u8"

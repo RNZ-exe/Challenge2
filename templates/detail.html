@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Equipment Detail</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #mini-map { height: 300px; width: 100%; margin-bottom: 20px; }
+    .img-thumbnail { max-width: 200px; max-height: 200px; }
+</style>
+</head>
+<body class="p-3">
+<div class="container">
+    <h1>Equipment Detail</h1>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary mb-3">Back to List</a>
+
+    <table class="table table-bordered">
+        <tbody>
+            <tr><th>S/N</th><td>{{ item.serial }}</td></tr>
+            <tr><th>Type</th><td>{{ item.type }}</td></tr>
+            <tr><th>Model</th><td>{{ item.model }}</td></tr>
+            <tr><th>OP</th><td>{{ item.op }}</td></tr>
+            <tr><th>Description</th><td>{{ item.description }}</td></tr>
+            <tr><th>Battery</th><td>{{ item.battery }}</td></tr>
+            <tr><th>Online</th><td>{{ 'Yes' if item.online else 'No' }}</td></tr>
+            <tr><th>Tampered</th><td>{{ 'Yes' if item.tampered else 'No' }}</td></tr>
+            <tr><th>Mobile</th><td>{{ 'Yes' if item.mobile else 'No' }}</td></tr>
+            <tr><th>Latitude</th><td>{{ item.lat }}</td></tr>
+            <tr><th>Longitude</th><td>{{ item.lon }}</td></tr>
+            <tr><th>Altitude</th><td>{{ item.alt }}</td></tr>
+            <tr><th>Speed</th><td>{{ item.speed }}</td></tr>
+            <tr><th>Last Seen</th><td>{{ item.last_seen }}</td></tr>
+            <tr><th>Last Timestamp</th><td>{{ item.last_timestamp }}</td></tr>
+            <tr><th>Last Image</th>
+                <td>
+                    {% set latest_image = item.images|sort(attribute='timestamp', reverse=True)|first %}
+                    {% if latest_image %}
+                        <img src="{{ url_for('image', image_id=latest_image.id) }}" class="img-thumbnail">
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+            </tr>
+            <tr><th>Payload (raw JSON)</th>
+                <td>
+                    {% if latest_image %}
+                        <pre>{{ latest_image.payload }}</pre>
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    {% if item.lat and item.lon %}
+        <div id="mini-map"></div>
+    {% endif %}
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{% if item.lat and item.lon %}
+var map = L.map('mini-map').setView([{{ item.lat }}, {{ item.lon }}], 16);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+var marker = L.marker([{{ item.lat }}, {{ item.lon }}]).addTo(map);
+marker.bindPopup("<b>{{ item.serial }}</b>").openPopup();
+{% endif %}
+</script>
+</body>
+</html>
